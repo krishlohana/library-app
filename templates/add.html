@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-3">Add a book</h2>
+{% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+<form method="post" class="col-md-6">
+  <label class="form-label" for="title">Title</label>
+  <input class="form-control mb-3" id="title" name="title" maxlength="200" value="{{ request.form.get('title', '') }}" required>
+  <label class="form-label" for="author">Author</label>
+  <input class="form-control mb-3" id="author" name="author" maxlength="120" value="{{ request.form.get('author', '') }}" required>
+  <label class="form-label" for="year">Year (optional)</label>
+  <input class="form-control mb-3" id="year" name="year" type="number" min="1" max="2100" value="{{ request.form.get('year', '') }}">
+  <button class="btn btn-primary">Add book</button>
+</form>
+{% endblock %}
