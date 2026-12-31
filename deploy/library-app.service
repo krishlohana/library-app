@@ -1,0 +1,15 @@
+[Unit]
+Description=Online Library (Gunicorn)
+After=network.target mysql.service
+Wants=mysql.service
+
+[Service]
+User=ubuntu
+WorkingDirectory=/opt/library-app
+ExecStart=/opt/library-app/venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8000 "app:create_app()"
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

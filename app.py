@@ -18,6 +18,8 @@ class Book(db.Model):
 def create_app(config=None):
     app = Flask(__name__)
     app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("DATABASE_URL", "sqlite:///library.db")
+    # MySQL closes idle connections, so check each one before using it
+    app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"pool_pre_ping": True}
     app.config.update(config or {})
     db.init_app(app)
 

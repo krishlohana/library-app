@@ -11,3 +11,8 @@ Flask + MySQL app to add and view books.
 ## Test
 
 `pytest -v`
+
+## Deploy
+
+Every push to `main` runs the tests, backs up the database to S3 and deploys to EC2.
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the AWS setup.

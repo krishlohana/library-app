@@ -1,4 +1,4 @@
-name: CI
+name: CI/CD
 
 on:
   push:
@@ -17,3 +17,35 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: pytest -v
+
+  deploy:
+    needs: test
+    # Skipped until the server is ready (see docs/DEPLOYMENT.md)
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: production
+    env:
+      EC2_HOST: ${{ secrets.EC2_HOST }}
+    steps:
+      - name: Prepare SSH
+        env:
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          EC2_HOST_KEY: ${{ secrets.EC2_HOST_KEY }}
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$EC2_HOST_KEY" > ~/.ssh/known_hosts
+
+      - name: Back up database to S3 and deploy to EC2
+        run: |
+          ssh -i ~/.ssh/deploy_key \
+            -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=30 \
+            -o StrictHostKeyChecking=yes -o HostKeyAlias=library-app \
+            "ubuntu@$EC2_HOST" \
+            "cd /opt/library-app && git fetch -q origin main && git checkout -q --detach $GITHUB_SHA && bash deploy/deploy.sh"
+
+      - name: Check the public site
+        run: curl -fsS --retry 5 --retry-delay 3 --retry-all-errors "http://$EC2_HOST/health"
