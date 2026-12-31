@@ -53,7 +53,9 @@ aws_local iam create-instance-profile --instance-profile-name library-app-ec2 > 
 aws_local iam add-role-to-instance-profile --instance-profile-name library-app-ec2 --role-name library-app-ec2
 
 echo "== Launching the EC2 instance"
-(umask 077; aws_local ec2 create-key-pair --key-name library-app --query KeyMaterial --output text > "$work/key.pem")
+# SSH refuses keys that others can read, and Codespaces ignores umask in /tmp
+install -m 600 /dev/null "$work/key.pem"
+aws_local ec2 create-key-pair --key-name library-app --query KeyMaterial --output text > "$work/key.pem"
 for port in 22 80; do
   aws_local ec2 authorize-security-group-ingress --group-name default \
     --protocol tcp --port "$port" --cidr 0.0.0.0/0 > /dev/null
