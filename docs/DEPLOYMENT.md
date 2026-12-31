@@ -1,4 +1,6 @@
-# Deployment guide
+# AWS deployment guide
+
+To practise without an AWS account, see [LOCALSTACK.md](LOCALSTACK.md).
 
 ```
 git push to main
@@ -70,12 +72,12 @@ Repository **Settings** > **Secrets and variables** > **Actions** > **Secrets**:
 
 ## 6. Turn on deployment
 
-On the same page, open the **Variables** tab and add `DEPLOY_ENABLED` with the value `true`.
+On the same page, open the **Variables** tab and set `DEPLOY_TARGET` to `aws`.
 
 ## 7. Test the pipeline
 
 Change some visible text, such as the heading in `templates/index.html`, and push it
-to `main`. Check that both jobs pass in the **Actions** tab, the site shows the
+to `main`. Check that the test and deploy jobs pass in the **Actions** tab, the site shows the
 change, and the bucket has a new file under `backups/`.
 
 Good screenshots for the report: the passing workflow, the site before and after,
@@ -85,7 +87,7 @@ the S3 backups, the EC2 instance, the IAM role, and the secret names.
 
 | Problem | Check |
 |---|---|
-| Deploy job is skipped | `DEPLOY_ENABLED` is a variable, not a secret, and is exactly `true` |
+| Deploy job is skipped | `DEPLOY_TARGET` is a variable, not a secret, and is exactly `aws` |
 | SSH times out | Instance is running, `EC2_HOST` is current, port 22 is open |
 | `Permission denied (publickey)` | `EC2_SSH_KEY` holds the whole `.pem` file |
 | `Host key verification failed` | `EC2_HOST_KEY` matches the line from `setup.sh` |

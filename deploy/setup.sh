@@ -13,7 +13,9 @@ fi
 echo "== Installing packages"
 sudo apt-get update -q
 sudo DEBIAN_FRONTEND=noninteractive apt-get install -yq python3-venv mysql-server nginx curl
-sudo snap install aws-cli --classic
+if ! command -v aws > /dev/null && [[ ! -x /snap/bin/aws ]]; then
+  sudo snap install aws-cli --classic
+fi
 
 echo "== Creating the database"
 # The password is generated here and never leaves the server
@@ -22,6 +24,7 @@ if [[ ! -f .env ]]; then
   (umask 077; echo "DATABASE_URL=mysql+pymysql://library_user:$password@localhost/library_db" > .env)
 fi
 password="$(sed -n 's|^DATABASE_URL=.*library_user:\(.*\)@localhost/.*|\1|p' .env)"
+sudo systemctl start mysql
 sudo mysql <<SQL
 CREATE DATABASE IF NOT EXISTS library_db CHARACTER SET utf8mb4;
 CREATE USER IF NOT EXISTS 'library_user'@'localhost';

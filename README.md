@@ -15,4 +15,7 @@ Flask + MySQL app to add and view books.
 ## Deploy
 
 Every push to `main` runs the tests, backs up the database to S3 and deploys to EC2.
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the AWS setup.
+The `DEPLOY_TARGET` repository variable chooses where:
+
+- `localstack`: an emulated AWS for practice ([guide](docs/LOCALSTACK.md))
+- `aws`: a real EC2 server ([guide](docs/DEPLOYMENT.md))

@@ -18,10 +18,34 @@ jobs:
       - run: pip install -r requirements.txt
       - run: pytest -v
 
-  deploy:
+  # The DEPLOY_TARGET repository variable chooses where to deploy: localstack or aws.
+  # Both deploy jobs are skipped until it is set (see docs/).
+  deploy-localstack:
     needs: test
-    # Skipped until the server is ready (see docs/DEPLOYMENT.md)
-    if: vars.DEPLOY_ENABLED == 'true'
+    if: vars.DEPLOY_TARGET == 'localstack'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy to LocalStack
+        id: deploy
+        env:
+          LOCALSTACK_AUTH_TOKEN: ${{ secrets.LOCALSTACK_AUTH_TOKEN }}
+        run: bash deploy/localstack/run.sh
+
+      # LocalStack stops when this job ends, so keep a picture of the site
+      - name: Take a screenshot of the site
+        run: google-chrome --headless --no-sandbox --window-size=1280,720 --screenshot=site.png "${{ steps.deploy.outputs.url }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site-screenshot
+          path: site.png
+
+  deploy-aws:
+    needs: test
+    if: vars.DEPLOY_TARGET == 'aws'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     concurrency:
