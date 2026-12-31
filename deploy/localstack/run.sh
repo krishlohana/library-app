@@ -19,13 +19,15 @@ aws_local() {
   docker exec -e AWS_ENDPOINT_URL=http://127.0.0.1:4566 -e AWS_DEFAULT_REGION=us-east-1 \
     -e AWS_ACCESS_KEY_ID=test -e AWS_SECRET_ACCESS_KEY=test localstack-main aws "$@"
 }
-container_ip() { docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$1"; }
+# Instances also join a second network for their VPC, so ask for the default one
+container_ip() { docker inspect -f '{{.NetworkSettings.Networks.bridge.IPAddress}}' "$1"; }
 
 echo "== Starting LocalStack"
 docker build -q -t "$image" deploy/localstack
 # Remove what an earlier run of this script left behind
 docker ps -aq --filter "name=^localstack-ec2." | xargs -r docker rm -f > /dev/null
 docker rm -f localstack-main > /dev/null 2>&1 || true
+docker pull -q localstack/localstack:latest
 docker run -d --name localstack-main \
   -p 127.0.0.1:4566:4566 \
   -v /var/run/docker.sock:/var/run/docker.sock \
